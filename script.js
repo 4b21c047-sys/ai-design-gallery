@@ -33,17 +33,20 @@ const tabLinks = document.querySelectorAll('.nav-links a[role="menuitem"]');
 const contentWraps = document.querySelectorAll(".content-wrap");
 
 function showSection(id) {
-  // hide all
-  contentWraps.forEach((wrap) => wrap.classList.remove("is-visible"));
   const target = document.getElementById(id);
   if (!target) return;
+  // hide all
+  contentWraps.forEach((wrap) => wrap.classList.remove("is-visible"));
   // target is the section; it is wrapped by .content-wrap
   const wrap = target.closest(".content-wrap");
   if (wrap) wrap.classList.add("is-visible");
   // update active link
-  tabLinks.forEach((a) =>
-    a.classList.toggle("active", a.getAttribute("href") === `#${id}`)
-  );
+  tabLinks.forEach((a) => {
+    const isActive = a.getAttribute("href") === `#${id}`;
+    a.classList.toggle("active", isActive);
+    if (isActive) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
   // scroll into view (CSS handles offset via scroll-margin-top)
   target.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -54,6 +57,8 @@ tabLinks.forEach((a) => {
     const href = a.getAttribute("href") || "";
     const id = href.replace(/^#/, "");
     if (!id) return;
+    // give each category its own URL (shareable, survives refresh and back)
+    if (location.hash !== href) history.pushState(null, "", href);
     showSection(id);
     // close mobile nav if open
     if (navLinks.classList.contains("open")) {
@@ -63,8 +68,13 @@ tabLinks.forEach((a) => {
   });
 });
 
-// On load, show section based on hash or default to 'silicone'
-window.addEventListener("DOMContentLoaded", () => {
-  const hash = (location.hash || "#silicone").replace("#", "");
-  showSection(hash);
-});
+// Show the section named in the URL, or 'silicone' if there is none
+function showFromHash() {
+  const id = location.hash.slice(1);
+  const known = [...tabLinks].some((a) => a.getAttribute("href") === `#${id}`);
+  showSection(known ? id : "silicone");
+}
+
+window.addEventListener("DOMContentLoaded", showFromHash);
+// browser back/forward, and the site title link
+window.addEventListener("popstate", showFromHash);

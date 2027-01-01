@@ -368,3 +368,38 @@ main {
 .card-grid { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 1000px) { .card-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .card-grid { grid-template-columns: 1fr; } }
+
+/* current category */
+.nav-links a.active {
+  color: var(--accent);
+}
+.nav-links a.active::after {
+  width: 100%;
+}
+
+/* mobile: wider cards, menu button on the right */
+@media (max-width: 768px) {
+  .nav-inner {
+    max-width: none;
+    padding: 8px 16px;
+  }
+  .nav-toggle {
+    margin-left: auto;
+    width: 44px;
+    height: 44px;
+  }
+  .nav-links.open {
+    right: 16px;
+    gap: 14px;
+  }
+  .nav-links.open a::after {
+    bottom: -2px;
+  }
+  .content-wrap {
+    padding-top: 64px;
+  }
+  .cards-section {
+    max-width: none;
+    padding: 16px 16px 40px;
+  }
+}
